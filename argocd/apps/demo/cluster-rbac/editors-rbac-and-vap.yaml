@@ -94,11 +94,9 @@ spec:
           "cnpg-system",
           "default",
           "envoy-gateway-system",
-          "gpu-operator",
           "kube-node-lease",
           "kube-public",
           "kube-system",
-          "prometheus-system",
           "sealed-secrets"
         ])
       messageExpression: '"Editors cannot modify objects in namespace " + request.namespace'
@@ -139,11 +137,9 @@ spec:
           "cnpg-system",
           "default",
           "envoy-gateway-system",
-          "gpu-operator",
           "kube-node-lease",
           "kube-public",
           "kube-system",
-          "prometheus-system",
           "sealed-secrets"
         ])
       messageExpression: '"Editors cannot port-forward into namespace " + request.namespace'
@@ -220,5 +216,56 @@ metadata:
   name: deny-oke-editors-host-access-pods-binding
 spec:
   policyName: deny-oke-editors-host-access-pods
+  validationActions:
+    - Deny
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: deny-oke-editors-service-account-use
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods", "replicationcontrollers"]
+        scope: Namespaced
+      - apiGroups: ["apps"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["daemonsets", "deployments", "replicasets", "statefulsets"]
+        scope: Namespaced
+      - apiGroups: ["batch"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["cronjobs", "jobs"]
+        scope: Namespaced
+  matchConditions:
+    - name: is-oke-editor
+      expression: >-
+        has(request.userInfo.groups) &&
+        "ocid1.group.oc1..aaaaaaaacvjfozbope3tdutd7thlcezikp4hwvpdj7eas5ypu6llzl5sn5ia" in request.userInfo.groups
+    - name: is-privileged-service-account-namespace
+      expression: 'request.namespace in ["gpu-operator", "prometheus-system"]'
+  variables:
+    - name: podSpec
+      expression: >-
+        object.kind == "Pod" ? object.spec :
+        object.kind == "CronJob" ? object.spec.jobTemplate.spec.template.spec :
+        object.spec.template.spec
+  validations:
+    - expression: >-
+        (!has(variables.podSpec.serviceAccountName) || variables.podSpec.serviceAccountName in ["", "default"]) &&
+        (!has(variables.podSpec.serviceAccount) || variables.podSpec.serviceAccount in ["", "default"])
+      messageExpression: '"Editors can only run workloads as the default service account in namespace " + request.namespace'
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: deny-oke-editors-service-account-use-binding
+spec:
+  policyName: deny-oke-editors-service-account-use
   validationActions:
     - Deny
