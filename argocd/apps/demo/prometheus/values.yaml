@@ -23,19 +23,23 @@ prometheus:
           sectionName: https-prometheus
   prometheusSpec:
     serviceMonitorSelectorNilUsesHelmValues: false
+    retention: 360d
+    # 75% of np-demo-large VM (6 OCPU, 96GiB allocatable)
+    nodeSelector:
+      oke.oraclecloud.com/pool.name: np-demo-large
     resources:
       requests:
-        cpu: 3400m
-        memory: 4Gi
+        cpu: 4500m
+        memory: 72Gi
       limits:
-        memory: 25Gi
+        memory: 72Gi
     storageSpec:
       volumeClaimTemplate:
         spec:
           accessModes: ["ReadWriteOnce"]
           resources:
             requests:
-              storage: 50Gi
+              storage: 500Gi
     additionalScrapeConfigs:
       - job_name: opencost
         honor_labels: true

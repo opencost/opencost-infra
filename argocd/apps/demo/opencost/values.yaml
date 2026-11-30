@@ -1,4 +1,7 @@
 opencost:
+  # Schedule on the large pool; exporter + UI requests total ~75% of one np-demo-large node (6 OCPU, 96GiB)
+  nodeSelector:
+    oke.oraclecloud.com/pool.name: np-demo-large
   metrics:
     kubeStateMetrics:
       emitNamespaceAnnotations: true
@@ -12,8 +15,14 @@ opencost:
           sectionName: https-opencost-ui
       hostnames:
         - demo.infra.opencost.io
+    resources:
+      requests:
+        cpu: 100m
+        memory: 2Gi
+      limits:
+        memory: 2Gi
     image:
-      fullImageName: ghcr.io/opencost/opencost-ui:develop-71c0b43
+      fullImageName: ghcr.io/opencost/opencost-ui:develop-d06ef39
   mcp:
     httpRoute:
       enabled: true
@@ -30,12 +39,18 @@ opencost:
   exporter:
     prometheusDataSource:
       queryResolutionSeconds: "60"
-    image:
-      fullImageName: ghcr.io/opencost/opencost:develop-44016ce
     adminToken:
       enabled: true
       existingSecret: "opencost-admin-token"
       secretKey: "admin-token"
+    resources:
+      requests:
+        cpu: 4400m
+        memory: 70Gi
+      limits:
+        memory: 70Gi
+    image:
+      fullImageName: ghcr.io/opencost/opencost:develop-32dbf04
   cloudIntegrationSecret: "opencost-cloud-integration"
   cloudCost:
     enabled: true
