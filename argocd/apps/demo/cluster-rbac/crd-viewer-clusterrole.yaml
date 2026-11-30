@@ -1,0 +1,16 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: crd-viewer
+  labels:
+    rbac.authorization.k8s.io/aggregate-to-view: "true"
+rules:
+- apiGroups:
+  - gateway.networking.k8s.io
+  - inference.networking.k8s.io
+  - inference.networking.x-k8s.io
+  - agentgateway.dev
+  - monitoring.coreos.com
+  - argoproj.io
+  resources: ["*"]
+  verbs: ["get", "list", "watch"]

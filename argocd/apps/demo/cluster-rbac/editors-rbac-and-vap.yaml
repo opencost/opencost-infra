@@ -1,0 +1,271 @@
+# OKE editors: "edit" without secrets, exec or service account impersonation, and no writes in infrastructure namespaces.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: oke-editor
+rules:
+  - apiGroups: [""]
+    resources:
+      - configmaps
+      - persistentvolumeclaims
+      - pods
+      - replicationcontrollers
+      - replicationcontrollers/scale
+      - serviceaccounts
+      - services
+    verbs: ["create", "delete", "deletecollection", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["pods/eviction"]
+    verbs: ["create"]
+  - apiGroups: [""]
+    resources: ["pods/portforward"]
+    verbs: ["get", "create"]
+  - apiGroups: ["", "events.k8s.io"]
+    resources: ["events"]
+    verbs: ["create", "delete", "deletecollection", "patch", "update"]
+  - apiGroups: ["apps"]
+    resources:
+      - daemonsets
+      - deployments
+      - deployments/rollback
+      - deployments/scale
+      - replicasets
+      - replicasets/scale
+      - statefulsets
+      - statefulsets/scale
+    verbs: ["create", "delete", "deletecollection", "patch", "update"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["create", "delete", "deletecollection", "patch", "update"]
+  - apiGroups: ["batch"]
+    resources: ["cronjobs", "jobs"]
+    verbs: ["create", "delete", "deletecollection", "patch", "update"]
+  - apiGroups: ["policy"]
+    resources: ["poddisruptionbudgets"]
+    verbs: ["create", "delete", "deletecollection", "patch", "update"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses", "networkpolicies"]
+    verbs: ["create", "delete", "deletecollection", "patch", "update"]
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["create", "delete", "deletecollection", "get", "list", "patch", "update", "watch"]
+  - apiGroups: ["resource.k8s.io"]
+    resources: ["resourceclaims", "resourceclaimtemplates"]
+    verbs: ["create", "delete", "deletecollection", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: oke-editors-editor
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: oke-editor
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: ocid1.group.oc1..aaaaaaaacvjfozbope3tdutd7thlcezikp4hwvpdj7eas5ypu6llzl5sn5ia
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: deny-oke-editors-in-protected-namespaces
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["*"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE", "DELETE"]
+        resources: ["*/*"]
+        scope: Namespaced
+  matchConditions:
+    - name: is-oke-editor
+      expression: >-
+        has(request.userInfo.groups) &&
+        "ocid1.group.oc1..aaaaaaaacvjfozbope3tdutd7thlcezikp4hwvpdj7eas5ypu6llzl5sn5ia" in request.userInfo.groups
+  validations:
+    - expression: >-
+        !(request.namespace in [
+          "argo",
+          "cert-manager",
+          "chaoskube",
+          "cnpg-system",
+          "default",
+          "envoy-gateway-system",
+          "kube-node-lease",
+          "kube-public",
+          "kube-system",
+          "sealed-secrets"
+        ])
+      messageExpression: '"Editors cannot modify objects in namespace " + request.namespace'
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: deny-oke-editors-in-protected-namespaces-binding
+spec:
+  policyName: deny-oke-editors-in-protected-namespaces
+  validationActions:
+    - Deny
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: deny-oke-editors-portforward-protected-namespaces
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["*"]
+        operations: ["CONNECT"]
+        resources: ["pods/portforward"]
+        scope: Namespaced
+  matchConditions:
+    - name: is-oke-editor
+      expression: >-
+        has(request.userInfo.groups) &&
+        "ocid1.group.oc1..aaaaaaaacvjfozbope3tdutd7thlcezikp4hwvpdj7eas5ypu6llzl5sn5ia" in request.userInfo.groups
+  validations:
+    - expression: >-
+        !(request.namespace in [
+          "argo",
+          "cert-manager",
+          "chaoskube",
+          "cnpg-system",
+          "default",
+          "envoy-gateway-system",
+          "kube-node-lease",
+          "kube-public",
+          "kube-system",
+          "sealed-secrets"
+        ])
+      messageExpression: '"Editors cannot port-forward into namespace " + request.namespace'
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: deny-oke-editors-portforward-protected-namespaces-binding
+spec:
+  policyName: deny-oke-editors-portforward-protected-namespaces
+  validationActions:
+    - Deny
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: deny-oke-editors-host-access-pods
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods", "replicationcontrollers"]
+        scope: Namespaced
+      - apiGroups: ["apps"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["daemonsets", "deployments", "replicasets", "statefulsets"]
+        scope: Namespaced
+      - apiGroups: ["batch"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["cronjobs", "jobs"]
+        scope: Namespaced
+  matchConditions:
+    - name: is-oke-editor
+      expression: >-
+        has(request.userInfo.groups) &&
+        "ocid1.group.oc1..aaaaaaaacvjfozbope3tdutd7thlcezikp4hwvpdj7eas5ypu6llzl5sn5ia" in request.userInfo.groups
+  variables:
+    - name: podSpec
+      expression: >-
+        object.kind == "Pod" ? object.spec :
+        object.kind == "CronJob" ? object.spec.jobTemplate.spec.template.spec :
+        object.spec.template.spec
+    - name: allContainers
+      expression: >-
+        variables.podSpec.containers +
+        (has(variables.podSpec.initContainers) ? variables.podSpec.initContainers : []) +
+        (has(variables.podSpec.ephemeralContainers) ? variables.podSpec.ephemeralContainers : [])
+  validations:
+    - expression: >-
+        !(has(variables.podSpec.hostNetwork) && variables.podSpec.hostNetwork) &&
+        !(has(variables.podSpec.hostPID) && variables.podSpec.hostPID) &&
+        !(has(variables.podSpec.hostIPC) && variables.podSpec.hostIPC)
+      message: "Editors cannot run Pods with hostNetwork, hostPID or hostIPC"
+    - expression: >-
+        !has(variables.podSpec.volumes) ||
+        variables.podSpec.volumes.all(v, !has(v.hostPath))
+      message: "Editors cannot run Pods with hostPath volumes"
+    - expression: >-
+        variables.allContainers.all(c,
+          !has(c.securityContext) ||
+          !has(c.securityContext.privileged) ||
+          !c.securityContext.privileged
+        )
+      message: "Editors cannot run privileged containers"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: deny-oke-editors-host-access-pods-binding
+spec:
+  policyName: deny-oke-editors-host-access-pods
+  validationActions:
+    - Deny
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: deny-oke-editors-service-account-use
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods", "replicationcontrollers"]
+        scope: Namespaced
+      - apiGroups: ["apps"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["daemonsets", "deployments", "replicasets", "statefulsets"]
+        scope: Namespaced
+      - apiGroups: ["batch"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["cronjobs", "jobs"]
+        scope: Namespaced
+  matchConditions:
+    - name: is-oke-editor
+      expression: >-
+        has(request.userInfo.groups) &&
+        "ocid1.group.oc1..aaaaaaaacvjfozbope3tdutd7thlcezikp4hwvpdj7eas5ypu6llzl5sn5ia" in request.userInfo.groups
+    - name: is-privileged-service-account-namespace
+      expression: 'request.namespace in ["gpu-operator", "prometheus-system"]'
+  variables:
+    - name: podSpec
+      expression: >-
+        object.kind == "Pod" ? object.spec :
+        object.kind == "CronJob" ? object.spec.jobTemplate.spec.template.spec :
+        object.spec.template.spec
+  validations:
+    - expression: >-
+        (!has(variables.podSpec.serviceAccountName) || variables.podSpec.serviceAccountName in ["", "default"]) &&
+        (!has(variables.podSpec.serviceAccount) || variables.podSpec.serviceAccount in ["", "default"])
+      messageExpression: '"Editors can only run workloads as the default service account in namespace " + request.namespace'
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: deny-oke-editors-service-account-use-binding
+spec:
+  policyName: deny-oke-editors-service-account-use
+  validationActions:
+    - Deny
