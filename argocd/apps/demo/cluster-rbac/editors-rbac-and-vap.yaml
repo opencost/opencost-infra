@@ -98,7 +98,6 @@ spec:
           "kube-node-lease",
           "kube-public",
           "kube-system",
-          "network-costs",
           "prometheus-system",
           "sealed-secrets"
         ])
@@ -144,7 +143,6 @@ spec:
           "kube-node-lease",
           "kube-public",
           "kube-system",
-          "network-costs",
           "prometheus-system",
           "sealed-secrets"
         ])
