@@ -22,12 +22,12 @@ spec:
       project: default
       sources:
         - repoURL: oci://cr.agentgateway.dev/charts/agentgateway-crds
-          chart: agentgateway-crds
+          path: .
           targetRevision: v1.5.0
           helm:
             releaseName: agentgateway-crds
         - repoURL: oci://cr.agentgateway.dev/charts/agentgateway
-          chart: agentgateway
+          path: .
           targetRevision: v1.5.0
           helm:
             releaseName: agentgateway

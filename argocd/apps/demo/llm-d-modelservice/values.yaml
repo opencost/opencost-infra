@@ -1,7 +1,7 @@
 # llm-d-modelservice v0.5.2. Single A10 decode replica for the
 # optimized-baseline pool. Qwen2.5-1.5B fp16 at 4096 tokens fits 24GiB.
-# np1 is the only GPU pool (VM.GPU.A10.1); the gpu-operator label and
-# taint place the pod there. Gateway mode: no routing sidecar.
+# np1 is the only GPU pool (VM.GPU.A10.1). The GPU operator labels
+# those nodes nvidia.com/gpu.present=true. Gateway mode: no routing sidecar.
 fullnameOverride: modelservice
 modelArtifacts:
   # Served name, not the Hugging Face repo. The chart passes this as
@@ -31,7 +31,7 @@ decode:
     type: Recreate
   terminationGracePeriodSeconds: 75
   nodeSelector:
-    nvidia.com/gpu: "true"
+    nvidia.com/gpu.present: "true"
   tolerations:
     - key: nvidia.com/gpu
       operator: Equal

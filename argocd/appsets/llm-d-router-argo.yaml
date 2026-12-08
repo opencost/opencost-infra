@@ -22,7 +22,7 @@ spec:
       project: default
       sources:
         - repoURL: oci://ghcr.io/llm-d/charts/llm-d-router-gateway
-          chart: llm-d-router-gateway
+          path: .
           targetRevision: v1.0.0
           helm:
             releaseName: llm-d
@@ -42,3 +42,9 @@ spec:
         syncOptions:
         - CreateNamespace=true
         - ServerSideApply=true
+        retry:
+          limit: 10
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 5m
