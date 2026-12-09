@@ -48,7 +48,7 @@ opencost:
       limits:
         memory: 70Gi
     image:
-      fullImageName: ghcr.io/opencost/opencost:develop-7cccf30
+      fullImageName: ghcr.io/opencost/opencost:develop-cd3bd11
   cloudIntegrationSecret: "opencost-cloud-integration"
   cloudCost:
     enabled: true
