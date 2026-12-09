@@ -92,7 +92,7 @@ variable "llm_gpu_node_pool_name" {
 
 variable "llm_gpu_node_shape" {
   type        = string
-  description = "Shape for the LLM inference node. BM.GPU.A10.4 = 4x NVIDIA A10 (96 GB VRAM total). If you change this, update the nodeSelector and GPU count in argocd/apps/demo/llm/vllm.yaml."
+  description = "Shape for the LLM inference node. BM.GPU.A10.4 = 4x NVIDIA A10 (96 GB VRAM total). If you change this, update the nodeSelector, GPU count and tensor parallelism in argocd/apps/demo/llm-d-large-modelservice/values.yaml."
   default     = "BM.GPU.A10.4"
 }
 

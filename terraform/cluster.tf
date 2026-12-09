@@ -90,7 +90,7 @@ resource "oci_containerengine_node_pool" "gpu_node_pool" {
   }
 }
 
-# Dedicated GPU node pool for LLM inference (argocd/apps/demo/llm).
+# Dedicated GPU node pool for LLM inference (argocd/apps/demo/llm-d-large-modelservice).
 # Set llm_gpu_node_pool_size = 0 to release the node and stop spending credits.
 resource "oci_containerengine_node_pool" "llm_gpu_node_pool" {
   cluster_id         = module.oke.cluster_id
@@ -116,7 +116,7 @@ resource "oci_containerengine_node_pool" "llm_gpu_node_pool" {
 
   initial_node_labels {
     key   = "opencost.io/workload"
-    value = "llm"
+    value = "llm-d"
   }
 
   # Install and configure Ubuntu worker node for GPU

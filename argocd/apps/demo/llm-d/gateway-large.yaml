@@ -1,0 +1,43 @@
+# In-cluster Gateway for the llm-d-large router HTTPRoute (larger model on the
+# np-llm pool). ClusterIP only, like llm-d-inference-gateway. Reach it with
+# `kubectl -n vllm-inference port-forward svc/llm-d-large-inference-gateway 8000:80`.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: llm-d-large-inference-gateway
+  namespace: vllm-inference
+spec:
+  image:
+    registry: cr.agentgateway.dev
+    repository: agentgateway
+    tag: v1.5.0
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  service:
+    spec:
+      type: ClusterIP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: llm-d-large-inference-gateway
+  namespace: vllm-inference
+spec:
+  gatewayClassName: agentgateway
+  infrastructure:
+    parametersRef:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: llm-d-large-inference-gateway
+  listeners:
+    - name: http
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Same

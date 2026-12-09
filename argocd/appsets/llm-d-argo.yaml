@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: llm
+  name: llm-d
 spec:
   goTemplate: true
   goTemplateOptions: ["missingkey=error"]
@@ -10,12 +10,14 @@ spec:
       repoURL: https://github.com/opencost/opencost-infra.git
       revision: main
       directories:
-      - path: "argocd/apps/*/llm"
+      - path: "argocd/apps/*/llm-d"
   template:
     metadata:
-      name: 'llm-{{ index .path.segments 2 }}'
+      name: 'llm-d-{{ index .path.segments 2 }}'
       labels:
         debug.argocd.argoproj.io/stage: '{{ index .path.segments 2 }}'
+      annotations:
+        argocd.argoproj.io/sync-wave: "1"
     spec:
       project: default
       source:
@@ -24,10 +26,17 @@ spec:
         path: '{{ .path.path }}'
       destination:
         server: https://kubernetes.default.svc
-        namespace: llm
+        namespace: vllm-inference
       syncPolicy:
         automated:
           prune: true
           selfHeal: true
         syncOptions:
         - CreateNamespace=true
+        - ServerSideApply=true
+        retry:
+          limit: 10
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 5m

@@ -97,8 +97,8 @@ spec:
           "kube-node-lease",
           "kube-public",
           "kube-system",
-          "llm",
-          "sealed-secrets"
+          "sealed-secrets",
+          "vllm-inference"
         ])
       messageExpression: '"Editors cannot modify objects in namespace " + request.namespace'
 ---
@@ -141,8 +141,8 @@ spec:
           "kube-node-lease",
           "kube-public",
           "kube-system",
-          "llm",
-          "sealed-secrets"
+          "sealed-secrets",
+          "vllm-inference"
         ])
       messageExpression: '"Editors cannot port-forward into namespace " + request.namespace'
 ---
