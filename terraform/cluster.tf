@@ -90,6 +90,41 @@ resource "oci_containerengine_node_pool" "gpu_node_pool" {
   }
 }
 
+# Dedicated GPU node pool for LLM inference (argocd/apps/demo/llm).
+# Set llm_gpu_node_pool_size = 0 to release the node and stop spending credits.
+resource "oci_containerengine_node_pool" "llm_gpu_node_pool" {
+  cluster_id         = module.oke.cluster_id
+  compartment_id     = var.compartment_id
+  kubernetes_version = var.kubernetes_version
+  name               = var.llm_gpu_node_pool_name
+  node_shape         = var.llm_gpu_node_shape
+
+  node_config_details {
+    placement_configs {
+      availability_domain = var.availability_domain
+      subnet_id           = module.oke.worker_subnet_id
+    }
+    size    = var.llm_gpu_node_pool_size
+    nsg_ids = [module.oke.worker_nsg_id]
+  }
+
+  node_source_details {
+    image_id                = var.image_id
+    source_type             = "IMAGE"
+    boot_volume_size_in_gbs = var.llm_gpu_node_boot_volume_size_gbs
+  }
+
+  initial_node_labels {
+    key   = "opencost.io/workload"
+    value = "llm"
+  }
+
+  # Install and configure Ubuntu worker node for GPU
+  node_metadata = {
+    user_data = local.worker_node_user_data
+  }
+}
+
 # Retrieves the kubeconfig file content for the specified OCI Container Engine for Kubernetes (OKE) cluster
 data "oci_containerengine_cluster_kube_config" "opencost_cluster_config" {
   cluster_id = module.oke.cluster_id

@@ -84,6 +84,30 @@ variable "gpu_node_pool_name" {
   default = "np1"
 }
 
+variable "llm_gpu_node_pool_name" {
+  type        = string
+  description = "Name of the GPU node pool used for LLM inference"
+  default     = "np-llm"
+}
+
+variable "llm_gpu_node_shape" {
+  type        = string
+  description = "Shape for the LLM inference node. BM.GPU.A10.4 = 4x NVIDIA A10 (96 GB VRAM total). If you change this, update the nodeSelector and GPU count in argocd/apps/demo/llm/vllm.yaml."
+  default     = "BM.GPU.A10.4"
+}
+
+variable "llm_gpu_node_pool_size" {
+  type        = number
+  description = "Number of LLM inference nodes. Set to 0 when the model is not in use; the node bills per GPU hour while it exists."
+  default     = 1
+}
+
+variable "llm_gpu_node_boot_volume_size_gbs" {
+  type        = number
+  description = "Boot volume size for the LLM inference node (holds the multi-GB inference image)"
+  default     = 200
+}
+
 variable "spot_node_pool_name" {
   type        = string
   description = "Name of the spot node pool"
