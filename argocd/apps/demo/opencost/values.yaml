@@ -22,7 +22,7 @@ opencost:
       limits:
         memory: 2Gi
     image:
-      fullImageName: ghcr.io/opencost/opencost-ui:develop-4e8e80b
+      fullImageName: ghcr.io/opencost/opencost-ui:develop-6f83219
   mcp:
     httpRoute:
       enabled: true
