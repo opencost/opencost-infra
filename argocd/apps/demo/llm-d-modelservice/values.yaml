@@ -79,13 +79,11 @@ decode:
           containerPort: 8000
           protocol: TCP
       resources:
+        # No CPU or memory limits. The chart still sets nvidia.com/gpu
+        # on requests and limits; the device plugin requires them equal.
         requests:
           cpu: 4000m
           memory: 16Gi
-          nvidia.com/gpu: "1"
-        limits:
-          cpu: 8000m
-          memory: 24Gi
           nvidia.com/gpu: "1"
       startupProbe:
         httpGet:
