@@ -19,6 +19,19 @@
       "description": "Wait 7 days before proposing a new version, as in Kubecost's Renovate pilot.",
       "matchUpdateTypes": ["major", "minor", "patch"],
       "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Argo CD 3.1 reads an oci:// repoURL as the chart's full path and ignores `chart`, but Renovate appends `chart` to it. Look these charts up where Argo CD pulls them. gateway-helm is published as both v1.x.y and 1.x.y, with different digests, so stay on the v tags already pinned.",
+      "matchManagers": ["argocd"],
+      "matchDepNames": ["docker.io/envoyproxy/gateway-helm/gateway-helm"],
+      "overridePackageName": "docker.io/envoyproxy/gateway-helm",
+      "allowedVersions": "/^v\\d+\\.\\d+\\.\\d+$/"
+    },
+    {
+      "description": "The same for the speedtest-tracker chart.",
+      "matchManagers": ["argocd"],
+      "matchDepNames": ["oci.trueforge.org/truecharts/speedtest-tracker/speedtest-tracker"],
+      "overridePackageName": "oci.trueforge.org/truecharts/speedtest-tracker"
     }
   ]
 }
