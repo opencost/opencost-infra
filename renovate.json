@@ -1,6 +1,24 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests",
+    "group:allNonMajor",
+    "mergeConfidence:all-badges",
+    "abandonments:recommended"
+  ],
+  "fetchChangeLogs": "off",
+  "dependencyDashboardApproval": true,
+  "argocd": {
+    "description": "Renovate's Argo CD manager has no default file pattern. The ApplicationSets here pin the Helm chart versions the clusters run.",
+    "managerFilePatterns": ["/^argocd/appsets/[^/]+\\.ya?ml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "Wait 7 days before proposing a new version, as in Kubecost's Renovate pilot.",
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "minimumReleaseAge": "7 days"
+    }
   ]
 }
