@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests",
+    "group:allNonMajor",
+    "mergeConfidence:all-badges",
+    "abandonments:recommended"
+  ],
+  "fetchChangeLogs": "off",
+  "dependencyDashboardApproval": true,
+  "argocd": {
+    "description": "Renovate's Argo CD manager has no default file pattern. The ApplicationSets here pin the Helm chart versions the clusters run.",
+    "managerFilePatterns": ["/^argocd/appsets/[^/]+\\.ya?ml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "Wait 7 days before proposing a new version",
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Look up gateway-helm at the repoURL Argo CD pulls from (Renovate appends `chart`). Stay on v tags: the 1.x.y tags are different artifacts.",
+      "matchManagers": ["argocd"],
+      "matchDepNames": ["docker.io/envoyproxy/gateway-helm/gateway-helm"],
+      "overridePackageName": "docker.io/envoyproxy/gateway-helm",
+      "allowedVersions": "/^v\\d+\\.\\d+\\.\\d+$/"
+    },
+    {
+      "description": "Look up speedtest-tracker at the repoURL Argo CD pulls from (Renovate appends `chart`). TrueForge has no release dates, so skip the 7-day wait.",
+      "matchManagers": ["argocd"],
+      "matchDepNames": ["oci.trueforge.org/truecharts/speedtest-tracker/speedtest-tracker"],
+      "overridePackageName": "oci.trueforge.org/truecharts/speedtest-tracker",
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    }
+  ]
+}
