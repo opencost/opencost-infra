@@ -4,7 +4,7 @@ replicaCount: 1
 
 image:
   repository: networkstatic/iperf3
-  tag: "latest"
+  tag: "latest@sha256:e449b7d4aa1e06076cb7645308bee5e25f7ad430741aa3e3c1fe2c592d6ea2f6"
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
