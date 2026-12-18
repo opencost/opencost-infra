@@ -31,7 +31,8 @@
       "description": "The same for the speedtest-tracker chart.",
       "matchManagers": ["argocd"],
       "matchDepNames": ["oci.trueforge.org/truecharts/speedtest-tracker/speedtest-tracker"],
-      "overridePackageName": "oci.trueforge.org/truecharts/speedtest-tracker"
+      "overridePackageName": "oci.trueforge.org/truecharts/speedtest-tracker",
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     }
   ]
 }
