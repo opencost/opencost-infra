@@ -21,14 +21,14 @@
       "minimumReleaseAge": "7 days"
     },
     {
-      "description": "Argo CD 3.1 reads an oci:// repoURL as the chart's full path and ignores `chart`, but Renovate appends `chart` to it. Look these charts up where Argo CD pulls them. gateway-helm is published as both v1.x.y and 1.x.y, with different digests, so stay on the v tags already pinned.",
+      "description": "Look up gateway-helm at the repoURL Argo CD pulls from (Renovate appends `chart`). Stay on v tags: the 1.x.y tags are different artifacts.",
       "matchManagers": ["argocd"],
       "matchDepNames": ["docker.io/envoyproxy/gateway-helm/gateway-helm"],
       "overridePackageName": "docker.io/envoyproxy/gateway-helm",
       "allowedVersions": "/^v\\d+\\.\\d+\\.\\d+$/"
     },
     {
-      "description": "The same for the speedtest-tracker chart.",
+      "description": "Look up speedtest-tracker at the repoURL Argo CD pulls from (Renovate appends `chart`). TrueForge has no release dates, so skip the 7-day wait.",
       "matchManagers": ["argocd"],
       "matchDepNames": ["oci.trueforge.org/truecharts/speedtest-tracker/speedtest-tracker"],
       "overridePackageName": "oci.trueforge.org/truecharts/speedtest-tracker",
