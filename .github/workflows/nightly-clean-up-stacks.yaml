@@ -37,7 +37,7 @@ jobs:
                   --token-version 2.0.0
 
             - id: setup-kubectl
-              uses: azure/setup-kubectl@v4
+              uses: azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e # v5
             - name: delete namespaces and helm installs
               run: |
                     echo "current namespaces:"
