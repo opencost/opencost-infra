@@ -23,7 +23,7 @@ spec:
       sources:
         - repoURL: oci://docker.io/envoyproxy/gateway-helm
           chart: gateway-helm
-          targetRevision: v1.7.0
+          targetRevision: v1.10.1
           helm:
             valueFiles:
             - '$values/argocd/apps/{{ index .path.segments 2 }}/envoy-gateway/values.yaml'
