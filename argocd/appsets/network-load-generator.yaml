@@ -19,7 +19,7 @@ spec:
     spec:
       project: default
       sources:
-        - repoURL: oci://tccr.io/truecharts/speedtest-tracker
+        - repoURL: oci://oci.trueforge.org/truecharts/speedtest-tracker
           chart:  speedtest-tracker
           targetRevision: 8.2.1
           helm:

@@ -6,3 +6,6 @@ operator:
 dcgmExporter:
   serviceMonitor:
     enabled: false
+driver:
+  upgradePolicy:
+    autoUpgrade: false
