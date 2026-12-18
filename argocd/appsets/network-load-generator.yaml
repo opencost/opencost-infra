@@ -21,7 +21,7 @@ spec:
       sources:
         - repoURL: oci://oci.trueforge.org/truecharts/speedtest-tracker
           chart:  speedtest-tracker
-          targetRevision: 8.2.1
+          targetRevision: 8.41.8
           helm:
             valueFiles:
             - '$values/argocd/apps/{{ index .path.segments 2 }}/network-load-gen/values.yaml'

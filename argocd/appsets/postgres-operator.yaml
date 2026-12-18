@@ -21,7 +21,7 @@ spec:
       sources:
         - repoURL: https://cloudnative-pg.github.io/charts
           chart:  cloudnative-pg
-          targetRevision: 0.25.0
+          targetRevision: 0.30.0
           helm:
             valueFiles:
             - '$values/argocd/apps/{{ index .path.segments 2 }}/postgres-operator/values.yaml'
