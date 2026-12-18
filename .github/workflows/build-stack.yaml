@@ -82,7 +82,7 @@ jobs:
             echo "TARGET_NAMESPACE=gh-build-${GITHUB_RUN_NUMBER}" >> $GITHUB_ENV
           fi
       - id: setup-kubectl
-        uses: azure/setup-kubectl@v4
+        uses: azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e # v5
       - name: Check for Gateway API CRDs
         run: |
           if ! kubectl get crd httproutes.gateway.networking.k8s.io >/dev/null 2>&1 || ! kubectl get ns envoy-gateway-system >/dev/null 2>&1; then
