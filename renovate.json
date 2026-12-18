@@ -16,7 +16,7 @@
   },
   "packageRules": [
     {
-      "description": "Wait 7 days before proposing a new version, as in Kubecost's Renovate pilot.",
+      "description": "Wait 7 days before proposing a new version",
       "matchUpdateTypes": ["major", "minor", "patch"],
       "minimumReleaseAge": "7 days"
     },
