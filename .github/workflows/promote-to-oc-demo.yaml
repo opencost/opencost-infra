@@ -26,18 +26,18 @@ jobs:
     promote-to-oc-demo:
       runs-on: ubuntu-latest
       steps:
-        - uses: actions/checkout@v4
+        - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
           with:
             ref: 'main'
             repository: opencost/opencost-infra
         - name: Set oc be img for develop
           if: ${{ inputs.is_be == true }}
-          uses: mikefarah/yq@master
+          uses: mikefarah/yq@439064596bab0d4438dd228ca58b94407165b37a # master
           with:
               cmd: yq -i '.opencost.exporter.image.fullImageName = "${{ inputs.img-fqdn }}"' './argocd/apps/demo/opencost/values.yaml'
         - name: set fe img for main branch
           if: ${{ inputs.is_fe == true }}
-          uses: mikefarah/yq@master
+          uses: mikefarah/yq@439064596bab0d4438dd228ca58b94407165b37a # master
           with:
             cmd: yq -i '.opencost.ui.image.fullImageName = "${{ inputs.img-fqdn }}"' './argocd/apps/demo/opencost/values.yaml'
         - name: Get timestamp
@@ -45,7 +45,7 @@ jobs:
               echo "TIMESTAMP=$(date +%s)" >> $GITHUB_ENV
         - name: Create Pull Request
           id: create-pr
-          uses: peter-evans/create-pull-request@v7
+          uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
           with:
             token: ${{ secrets.CREATE_OC_INFRA_PR_GH_PAT }}
             path: ./
