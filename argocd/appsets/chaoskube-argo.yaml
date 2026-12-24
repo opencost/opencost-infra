@@ -21,7 +21,7 @@ spec:
       sources:
         - repoURL: https://linki.github.io/chaoskube/
           chart: chaoskube
-          targetRevision: 0.4.0
+          targetRevision: 0.7.0
           helm:
             valueFiles:
             - '$values/argocd/apps/{{ index .path.segments 2 }}/chaoskube/values.yaml'
