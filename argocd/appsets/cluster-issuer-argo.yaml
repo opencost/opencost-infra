@@ -20,7 +20,7 @@ spec:
       project: default
       sources:
         - repoURL: https://charts.adfinis.com
-          targetRevision: 0.3.0
+          targetRevision: 0.3.1
           chart: cert-manager-issuers
           helm:
             valueFiles:
