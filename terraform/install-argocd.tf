@@ -2,7 +2,7 @@ resource "helm_release" "argo_cd" {
     name       = "argo-cd"
     repository = "https://argoproj.github.io/argo-helm"
     chart      = "argo-cd"
-    version    = "9.0.2"
+    version    = "9.7.1"
     namespace = "argo"
     create_namespace = true
     set {

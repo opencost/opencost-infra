@@ -1,7 +1,7 @@
 module "oke" {
 
   source  = "oracle-terraform-modules/oke/oci"
-  version = "5.2.4"
+  version = "5.5.4"
 
   home_region = var.region
 

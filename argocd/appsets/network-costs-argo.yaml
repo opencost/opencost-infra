@@ -20,7 +20,7 @@ spec:
       project: default
       sources:
         - repoURL: https://kubecost.github.io/cost-analyzer
-          targetRevision: 2.8.0
+          targetRevision: 2.9.7
           chart: cost-analyzer
           helm:
             valueFiles:
